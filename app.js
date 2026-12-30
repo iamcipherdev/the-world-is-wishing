@@ -17,21 +17,29 @@ function isLand(lon,lat){return LAND.some(p=>inPoly(lon,lat,p))}
 const cellLon=x=>x/N*360-180, cellLat=y=>90-y/N*180;
 const occupied=new Map();
 function rebuild(){occupied.clear();claims.forEach(c=>{for(let dy=0;dy<c.size;dy++)for(let dx=0;dx<c.size;dx++)occupied.set((c.x+dx)+","+(c.y+dy),c)})}
-const seed=[["Cipher","Pakistan","Daska","May 2027 be the year small builders from small towns change the world.",86,36],["Aleeza","Pakistan","Lahore","May everyone find a reason to smile this year.",85,37],["Yuki","Japan","Tokyo","A quiet year, full of good mornings.",104,33],["Mateo","Spain","Madrid","Health for my family, courage for me.",57,30],["Amara","Nigeria","Lagos","Let our work speak louder than our fears.",60,52],["Sofia","Brazil","São Paulo","More time with the people I love.",44,72],["Liam","Ireland","Dublin","Finish the thing I keep starting.",55,24],["Noor","UAE","Dubai","Peace, in every home on this map.",78,38]];
+const seed=[["Cipher","Pakistan","Pakistan","May 2027 be the year small builders with big dreams change the world.",86,36],["Aleeza","Pakistan","Lahore","May everyone find a reason to smile this year.",85,37],["Yuki","Japan","Tokyo","A quiet year, full of good mornings.",104,33],["Mateo","Spain","Madrid","Health for my family, courage for me.",57,30],["Amara","Nigeria","Lagos","Let our work speak louder than our fears.",60,52],["Sofia","Brazil","São Paulo","More time with the people I love.",44,72],["Liam","Ireland","Dublin","Finish the thing I keep starting.",55,24],["Noor","UAE","Dubai","Peace, in every home on this map.",78,38]];
 if(!localStorage.getItem("twiw_seeded")){seed.forEach((s,i)=>claims.push({id:"seed"+i,name:s[0],country:s[1],city:s[2],wish:s[3],x:s[4],y:s[5],size:1,color:COLORS[i%COLORS.length],at:Date.now()-i*36e5,seed:true}));localStorage.setItem("twiw_seeded","1");save()}
 function save(){localStorage.setItem("twiw_claims",JSON.stringify(claims))}
 async function loadRemote(){if(!LIVE)return;try{const r=await fetch(CFG.supabaseUrl+"/rest/v1/claims?select=*&order=created_at.asc",{headers:{apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey}});if(r.ok){const rows=await r.json();claims=rows.map(r=>({id:r.id,name:r.name,country:r.country,city:r.city,wish:r.wish,x:r.x,y:r.y,size:r.size,color:r.color,at:+new Date(r.created_at)}));rebuild();renderAll()}}catch(e){}}
-function draw(cv,t){if(!cv)return;const ctx=cv.getContext("2d"),W=cv.width,s=W/N;ctx.fillStyle="#101820";ctx.fillRect(0,0,W,W);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const lon=cellLon(x)+rot,lat=cellLat(y);const land=isLand(((lon+540)%360)-180,lat);
-  const shimmer=.85+.15*Math.sin(t/900+x*.35+y*.2);
-  ctx.fillStyle=land?`rgb(${58*shimmer|0},${140*shimmer|0},${74*shimmer|0})`:`rgb(${18*shimmer|0},${58*shimmer|0},${92*shimmer|0})`;
-  if(Math.abs(lat)>72)ctx.fillStyle="#DCE9EC";
-  ctx.fillRect(x*s,y*s,s-.4,s-.4)}
- claims.forEach((c,i)=>{const pulse=1+.35*Math.sin(t/350+i);ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=10*pulse;
-  ctx.fillRect(c.x*s-1,c.y*s-1,c.size*s+2,c.size*s+2);ctx.shadowBlur=0;
-  ctx.strokeStyle="#F4EDE3";ctx.lineWidth=1.4;ctx.strokeRect(c.x*s-2.5,c.y*s-2.5,c.size*s+5,c.size*s+5)});
- if(spot){ctx.strokeStyle="#E4572E";ctx.lineWidth=3;ctx.strokeRect(spot.x*s-4,spot.y*s-4,size*s+8,size*s+8)}}
-function loop(t){rot=(t/1400)%360;draw(document.getElementById("earth"),t);const e2=document.getElementById("earth2");if(document.getElementById("v-explore").classList.contains("on"))draw(e2,t);requestAnimationFrame(loop)}
+const BASE=[];for(let y=0;y<N;y++){BASE[y]=[];for(let x=0;x<N;x++)BASE[y][x]=isLand(cellLon(x),cellLat(y))}
+let shiftCells=0;
+function draw(cv,t){if(!cv)return;const ctx=cv.getContext("2d"),W=cv.width,s=W/N;
+ shiftCells=Math.floor(((t/1400)%360)/3)%N;
+ ctx.fillStyle="#0d1b2a";ctx.fillRect(0,0,W,W);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const land=BASE[y][(x+shiftCells)%N],lat=cellLat(y);
+  const h=((x*73856093)^(y*19349663))%100/100, sh=.88+.12*Math.sin(t/1100+x*.3+y*.18);
+  if(Math.abs(lat)>80)ctx.fillStyle="#dce9ec";
+  else if(land)ctx.fillStyle=h>.72?`rgb(${196*sh|0},${154*sh|0},${74*sh|0})`:`rgb(${52*sh|0},${138*sh|0},${72*sh|0})`;
+  else ctx.fillStyle=h>.9?`rgb(${34*sh|0},${104*sh|0},${140*sh|0})`:`rgb(${16*sh|0},${62*sh|0},${102*sh|0})`;
+  ctx.fillRect(x*s,y*s,s-.5,s-.5)}
+ // atmosphere rim
+ const g=ctx.createRadialGradient(W/2,W/2,W*.36,W/2,W/2,W*.52);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.82,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(4,10,18,.55)");ctx.fillStyle=g;ctx.fillRect(0,0,W,W);
+ claims.forEach((c,i)=>{const dx=((c.x-shiftCells)%N+N)%N,pulse=1+.35*Math.sin(t/350+i);
+  ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=12*pulse;
+  ctx.fillRect(dx*s-1,c.y*s-1,c.size*s+2,c.size*s+2);ctx.shadowBlur=0;
+  ctx.strokeStyle="#F4EDE3";ctx.lineWidth=1.4;ctx.strokeRect(dx*s-2.5,c.y*s-2.5,c.size*s+5,c.size*s+5)});
+ if(spot){const dx=((spot.x-shiftCells)%N+N)%N;ctx.strokeStyle="#E4572E";ctx.lineWidth=3;ctx.strokeRect(dx*s-4,spot.y*s-4,size*s+8,size*s+8)}}
+let lastDraw=0;function loop(t){if(t-lastDraw<50){requestAnimationFrame(loop);return}lastDraw=t;rot=(t/1400)%360;draw(document.getElementById("earth"),t);const e2=document.getElementById("earth2");if(document.getElementById("v-explore").classList.contains("on"))draw(e2,t);requestAnimationFrame(loop)}
 function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),3400)}
 const views=[["home","Home"],["explore","Explore"],["wishes","Wishes"],["my","My Pixel"],["about","About"]];
 function nav(el){el.innerHTML=views.map(v=>`<button data-v="${v[0]}" onclick="go('${v[0]}')">${v[1]}</button>`).join("")}
@@ -43,12 +51,13 @@ function stats(){const used=claims.reduce((a,c)=>a+c.size*c.size,0);
  sLeft.textContent=(14400-used).toLocaleString();
  ticker.innerHTML=(claims.slice(-14).map(c=>` ✦ ${c.name.toUpperCase()} · ${c.country.toUpperCase()} — “${c.wish}”`).join("")||" ✦ THE WORLD IS WISHING").repeat(2);
  mode.innerHTML=LIVE?"● <b>LIVE</b> — one shared Earth for everyone.":"● <b>LOCAL DEMO</b> — connect Supabase (README, 5 minutes) to make one shared Earth for the world."}
+const place=c=>esc(c.city&&c.city.toLowerCase()!==c.country.toLowerCase()?c.city+', '+c.country:c.country);
 function renderFeed(){const q=(document.getElementById("search")?.value||"").toLowerCase();
  const list=[...claims].reverse().filter(c=>!q||(c.name+" "+c.city+" "+c.country+" "+c.wish).toLowerCase().includes(q));
- feed.innerHTML=list.map(c=>`<div class="card"><div class="wish">“${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${esc(c.city)}, ${esc(c.country)}</span> · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</div></div>`).join("")||'<div class="card">No wishes found yet. Be the first.</div>'}
+ feed.innerHTML=list.map(c=>`<div class="card"><div class="wish">“${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${place(c)}</span> · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</div></div>`).join("")||'<div class="card">No wishes found yet. Be the first.</div>'}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function renderMy(){const c=claims.find(x=>x.id===myId);if(!c)return;
- myBox.innerHTML=`<div class="card"><p class="wish">You are on Earth, ${esc(c.name)}.</p><p class="meta">${esc(c.city)}, ${esc(c.country)} <span>· Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</span></p>
+ myBox.innerHTML=`<div class="card"><p class="wish">You are on Earth, ${esc(c.name)}.</p><p class="meta">${place(c)} <span>· Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</span></p>
  <canvas id="shareCv" class="shareimg" width="1080" height="1350"></canvas>
  <button class="cta" style="margin-top:16px" onclick="downloadCard()">DOWNLOAD SHARE CARD ↓</button>
  <button class="cta" style="margin-top:12px;background:var(--ink)" onclick="copyPost()">COPY LINKEDIN POST</button></div>`;
@@ -58,10 +67,10 @@ function renderMy(){const c=claims.find(x=>x.id===myId);if(!c)return;
  x.save();x.beginPath();x.arc(540,700,300,0,7);x.clip();const tmp=document.createElement("canvas");tmp.width=tmp.height=720;draw(tmp,performance.now());x.drawImage(tmp,240,400,600,600);x.restore();
  x.lineWidth=8;x.strokeStyle="#141210";x.beginPath();x.arc(540,700,300,0,7);x.stroke();
  x.fillStyle="#141210";x.font="64px Anton, sans-serif";x.fillText("I LEFT MY PIXEL ON EARTH.",60,1120);
- x.font="42px 'Space Grotesk', sans-serif";x.fillText(`${c.name} · ${c.city}, ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}`,60,1200);
+ x.font="42px 'Space Grotesk', sans-serif";x.fillText(`${c.name} · ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}`,60,1200);
  x.font="italic 36px Newsreader, serif";x.fillText("One world. One canvas. One beautiful beginning.",60,1270)}
 function downloadCard(){const a=document.createElement("a");a.download="the-world-is-wishing.png";a.href=document.getElementById("shareCv").toDataURL("image/png");a.click()}
-function copyPost(){const c=claims.find(x=>x.id===myId);navigator.clipboard.writeText(`I left my pixel on Earth. 🌍\n\n${c.name} · ${c.city}, ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}\nMy wish for 2027: “${c.wish}”\n\nTHE WORLD IS WISHING — people from different countries are pinning their New Year wishes onto one Earth, one pixel at a time.\n\nYou may be just one pixel in this world, but this world wouldn't be the same without you.\n\nClaim yours: ${location.href}\n\n#TheWorldIsWishing #NewYear2027`);toast("LinkedIn post copied. Go blow it up.")}
+function copyPost(){const c=claims.find(x=>x.id===myId);navigator.clipboard.writeText(`I left my pixel on Earth. 🌍\n\n${c.name} · ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}\nMy wish for 2027: “${c.wish}”\n\nTHE WORLD IS WISHING — people from different countries are pinning their New Year wishes onto one Earth, one pixel at a time.\n\nYou may be just one pixel in this world, but this world wouldn't be the same without you.\n\nClaim yours: ${location.href}\n\n#TheWorldIsWishing #NewYear2027`);toast("LinkedIn post copied. Go blow it up.")}
 function openClaim(){sheet.classList.add("on")}function closeClaim(){sheet.classList.remove("on")}
 document.querySelectorAll("#sizes button").forEach(b=>b.onclick=()=>{size=+b.dataset.s;document.querySelectorAll("#sizes button").forEach(x=>x.classList.toggle("on",x===b))});
 swatches.innerHTML=COLORS.map(c=>`<div class="sw ${c===color?'on':''}" style="background:${c}" onclick="color='${c}';document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.style.background))"></div>`).join("");
@@ -80,9 +89,9 @@ async function claim(){const name=fName.value.trim(),country=fCountry.value.trim
   if(!r.ok)throw new Error(r.status);const rows=await r.json();c.id=rows[0].id}catch(e){claimBtn.textContent="ADD MY PIXEL TO EARTH ↗";return toast("That pixel was just taken — try again.")}}
  claims.push(c);myId=c.id;localStorage.setItem("twiw_my",myId);save();rebuild();closeClaim();renderAll();go("my");
  toast(`${name}, your wish is pinned on Earth.`);fireworks()}
-function pinTap(e,cv){const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);
+function pinTap(e,cv){const r=cv.getBoundingClientRect(),x=(Math.floor((e.clientX-r.left)/r.width*N)+shiftCells)%N,y=Math.floor((e.clientY-r.top)/r.height*N);
  const c=occupied.get(x+","+y);
- if(c){pinCard.innerHTML=`<div class="card"><div class="wish">“${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${esc(c.city)}, ${esc(c.country)}</span></div></div>`;go("explore");toast(`${c.name} · ${c.country}`)}
+ if(c){pinCard.innerHTML=`<div class="card"><div class="wish">“${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${place(c)}</span></div></div>`;go("explore");toast(`${c.name} · ${c.country}`)}
  else{spot={x:Math.min(x,N-size),y:Math.min(y,N-size)};spotText.textContent=`Spot chosen: pixel #${String(y*N+x+1).padStart(5,"0")} — now leave your wish.`;openClaim()}}
 ["earth","earth2"].forEach(id=>document.getElementById(id).addEventListener("click",e=>pinTap(e,e.target)));
 function fireworks(){const cv=document.createElement("canvas");cv.style.cssText="position:fixed;inset:0;z-index:90;pointer-events:none";cv.width=innerWidth;cv.height=innerHeight;document.body.append(cv);
@@ -96,4 +105,4 @@ function tick(){const target=new Date("2027-01-01T00:00:00+05:00"),d=target-Date
  count.textContent=`${days}d ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`}
 setInterval(tick,1000);tick();
 function renderAll(){stats();renderFeed();renderMy()}
-rebuild();renderAll();go("home");requestAnimationFrame(loop);loadRemote();
+rebuild();renderAll();go("home");draw(document.getElementById("earth"),1200);requestAnimationFrame(loop);setInterval(()=>draw(document.getElementById("earth"),performance.now()),120);loadRemote();
