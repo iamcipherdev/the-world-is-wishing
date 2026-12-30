@@ -77,11 +77,13 @@ function draw(cv,t){if(!cv)return;const ctx=cv.getContext("2d"),W=cv.width,s=W/N
   ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.strokeRect(dx*s-4,spot.y*s-4,size*s+8,size*s+8);ctx.setLineDash([])}}
 let lastDraw=0;function loop(t){if(t-lastDraw<50){requestAnimationFrame(loop);return}lastDraw=t;rot=(t/1400)%360;draw(document.getElementById("earth"),t);const e2=document.getElementById("earth2");if(document.getElementById("v-explore").classList.contains("on"))draw(e2,t);requestAnimationFrame(loop)}
 function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),3400)}
-const views=[["home","Home"],["explore","Explore"],["wishes","Wishes"],["my","My Pixel"],["about","About"]];
+const views=[["home","Home"],["calendar","Calendar"],["explore","Explore"],["wishes","Wishes"],["my","My Pixel"],["about","About"]];
 function nav(el){el.innerHTML=views.map(v=>`<button data-v="${v[0]}" onclick="go('${v[0]}')">${v[1]}</button>`).join("")}
 nav(document.getElementById("topnav"));nav(document.getElementById("botnav"));
-function go(v){views.forEach(x=>document.getElementById("v-"+x[0]).classList.toggle("on",x[0]===v));
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));scrollTo({top:0,behavior:"smooth"})}
+function go(v,push=true){if(!views.some(x=>x[0]===v))v="home";views.forEach(x=>document.getElementById("v-"+x[0]).classList.toggle("on",x[0]===v));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));scrollTo({top:0,behavior:"instant"});
+ if(push&&location.hash!=="#"+v)history.pushState(null,"","#"+v)}
+addEventListener("popstate",()=>go(location.hash.slice(1)||"home",false));
 function stats(){const used=claims.reduce((a,c)=>a+c.size*c.size,0);
  sWish.textContent=claims.length;sCountry.textContent=new Set(claims.map(c=>c.country.toLowerCase())).size;
  sLeft.textContent=(14400-used).toLocaleString();
@@ -150,7 +152,7 @@ function tick(){const target=new Date("2027-01-01T00:00:00+05:00"),d=target-Date
  count.textContent=`${days}d ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`}
 setInterval(tick,1000);tick();
 function renderAll(){stats();renderFeed();renderMy()}
-rebuild();renderAll();go("home");draw(document.getElementById("earth"),1200);requestAnimationFrame(loop);setInterval(()=>draw(document.getElementById("earth"),performance.now()),120);loadRemote();
+rebuild();renderAll();go(location.hash.slice(1)||"home",false);draw(document.getElementById("earth"),1200);requestAnimationFrame(loop);setInterval(()=>draw(document.getElementById("earth"),performance.now()),120);loadRemote();
 /* 2021 = 2027 calendar */
 (function(){const inp=document.getElementById("calDate");if(!inp)return;
 const fmt=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",timeZone:"UTC"});

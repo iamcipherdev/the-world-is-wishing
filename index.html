@@ -104,6 +104,32 @@ label{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase
 }
 @media(max-width:560px){.sheet .stamp{display:none}}
 @media(max-width:380px){.logo{font-size:15px}.count .nums{font-size:38px}.stat b{font-size:27px}.stat span{letter-spacing:1px;font-size:9px}h1{font-size:60px}}
+
+/* --- multi-page editorial system --- */
+.view.on{animation:pagein .45s cubic-bezier(.22,1,.36,1)}
+@keyframes pagein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on,.ticker div{animation:none}}
+#v-home{min-height:calc(100dvh - 130px);display:none;flex-direction:column;justify-content:center}
+#v-home.on{display:flex}
+#v-home .hero{padding-top:8px}
+#v-home .grid{margin-bottom:10px}
+.pagenum{font-weight:700;letter-spacing:3px;font-size:11px;color:var(--orange);text-transform:uppercase;margin-top:40px}
+.pagenum i{color:var(--blue);font-style:normal}
+.rule{height:2.5px;background:var(--blue);margin:18px 0 6px;position:relative}
+.rule:after{content:"";position:absolute;left:0;top:0;height:100%;width:88px;background:var(--orange)}
+#v-calendar .calstrip{margin-top:26px}
+.linkbtn{background:none;border:0;border-bottom:3px solid var(--orange);color:var(--blue);font-weight:700;cursor:pointer;padding:2px 0;min-height:44px}
+#feed{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px;align-items:start}
+#v-wishes .ticker{margin-top:10px}
+#v-explore .earthbox{margin-top:26px}
+#v-about .card,#v-my .card{max-width:820px}
+nav{gap:22px}
+@media(max-width:820px){
+ #v-home{min-height:0;justify-content:flex-start}
+ #feed{grid-template-columns:minmax(0,1fr)}
+ .bottomnav button{font-size:9.5px;letter-spacing:0;padding:12px 0 14px}
+ .pagenum{margin-top:26px}
+}
 </style></head><body>
 <header class="top"><div class="logo">THE WORLD <b>IS WISHING</b> <span>· 2027</span></div>
 <nav id="topnav"></nav></header>
@@ -123,10 +149,11 @@ label{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase
    <p class="small">Tap any glowing pin on Earth to read a stranger's wish. Your name lives on your pixel — forever part of the 2027 artwork.</p>
   </div>
  </div>
- <div class="ticker"><div id="ticker"></div></div>
- <p class="heart">“You may be just one pixel in this world, but this world wouldn't be the same without you.”</p>
- <div class="calstrip"><div class="inner">
-  <div class="kicker">Did you know <i>●</i> The calendar repeats</div>
+</section>
+
+<section class="view" id="v-calendar">
+<div class="calstrip"><div class="inner">
+  <div class="kicker">02 — Calendar <i>●</i> Did you know <i>●</i> The calendar repeats</div>
   <h2>2021 is <span class="org">back.</span></h2>
   <p class="sub">Every date in 2027 falls on the same weekday as 2021. Same calendar. New wish.</p>
   <div class="calgrid">
@@ -148,20 +175,22 @@ label{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase
    </div>
   </div>
  </div></div>
+ <p class="small" style="margin-top:26px">Same calendar. New wish. <button class="linkbtn" onclick="openClaim()">Leave yours on Earth ↗</button></p>
 </section>
 
-<section class="view" id="v-explore"><h2>Explore<br><span class="org">the Earth.</span></h2>
+<section class="view" id="v-explore"><div class="pagenum">03 <i>— Explore</i></div><h2>Explore<br><span class="org">the Earth.</span></h2>
  <label>Search name, city or country</label><input id="search" placeholder="Try: Cipher, Pakistan…" oninput="renderFeed()">
  <div class="earthbox" style="max-width:720px;margin:auto"><canvas id="earth2" width="720" height="720"></canvas><div class="stamp">2027<small>TAP A PIN</small></div></div>
  <p class="small" style="text-align:center;margin-top:16px">The Earth slowly turns. Glowing pins are wishes. Tap one to read its postcard.</p>
  <div id="pinCard"></div></section>
 
-<section class="view" id="v-wishes"><h2>Dear 2027,<br><span class="org">from Earth.</span></h2>
+<section class="view" id="v-wishes"><div class="pagenum">04 <i>— Wishes</i></div><h2>Dear 2027,<br><span class="org">from Earth.</span></h2>
+ <div class="ticker"><div id="ticker"></div></div>
  <p class="latestlab">Latest wishes — postcards from strangers</p><div id="feed"></div></section>
 
-<section class="view" id="v-my"><h2>My Pixel<span class="org">.</span></h2><div id="myBox"><div class="card"><div class="poststamp">2027</div><p class="wish">Dear 2027, you have not claimed your pixel yet.</p><button class="cta" onclick="openClaim()">Send your wish ↗</button></div></div></section>
+<section class="view" id="v-my"><div class="pagenum">05 <i>— My Pixel</i></div><h2>My Pixel<span class="org">.</span></h2><div id="myBox"><div class="card"><div class="poststamp">2027</div><p class="wish">Dear 2027, you have not claimed your pixel yet.</p><button class="cta" onclick="openClaim()">Send your wish ↗</button></div></div></section>
 
-<section class="view" id="v-about"><h2>One World.<br><span class="org">One Canvas.</span></h2>
+<section class="view" id="v-about"><div class="pagenum">06 <i>— About</i></div><h2>One World.<br><span class="org">One Canvas.</span></h2>
  <div class="card"><div class="poststamp">2027</div><p class="wish">Thousands of strangers. Different countries. Different stories. One planet. One canvas.</p>
  <p class="small"><b>How it works.</b> 1) Choose your ground on Earth. 2) Write your postcard — name, country, city and a wish for 2027. 3) Your pixel joins the artwork and your name lives on it. 4) Share your card — invite the next person.</p>
  <p class="small">The Earth is 120 × 120 = 14,400 pixels. Colours follow the land and ocean so the planet stays recognisable. Before midnight we build the Earth together; at midnight it celebrates; after, it remains as the permanent 2027 artwork.</p>
