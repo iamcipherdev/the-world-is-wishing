@@ -25,15 +25,12 @@ const BASE=[];for(let y=0;y<N;y++){BASE[y]=[];for(let x=0;x<N;x++)BASE[y][x]=isL
 let shiftCells=0;
 function draw(cv,t){if(!cv)return;const ctx=cv.getContext("2d"),W=cv.width,s=W/N;
  shiftCells=Math.floor(((t/1400)%360)/3)%N;
- ctx.fillStyle="#0d1b2a";ctx.fillRect(0,0,W,W);
+ ctx.fillStyle="#101820";ctx.fillRect(0,0,W,W);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const land=BASE[y][(x+shiftCells)%N],lat=cellLat(y);
-  const h=((x*73856093)^(y*19349663))%100/100, sh=.88+.12*Math.sin(t/1100+x*.3+y*.18);
-  if(Math.abs(lat)>80)ctx.fillStyle="#dce9ec";
-  else if(land)ctx.fillStyle=h>.72?`rgb(${196*sh|0},${154*sh|0},${74*sh|0})`:`rgb(${52*sh|0},${138*sh|0},${72*sh|0})`;
-  else ctx.fillStyle=h>.9?`rgb(${34*sh|0},${104*sh|0},${140*sh|0})`:`rgb(${16*sh|0},${62*sh|0},${102*sh|0})`;
-  ctx.fillRect(x*s,y*s,s-.5,s-.5)}
- // atmosphere rim
- const g=ctx.createRadialGradient(W/2,W/2,W*.36,W/2,W/2,W*.52);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.82,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(4,10,18,.55)");ctx.fillStyle=g;ctx.fillRect(0,0,W,W);
+  const shimmer=.85+.15*Math.sin(t/900+x*.35+y*.2);
+  ctx.fillStyle=land?`rgb(${58*shimmer|0},${140*shimmer|0},${74*shimmer|0})`:`rgb(${18*shimmer|0},${58*shimmer|0},${92*shimmer|0})`;
+  if(Math.abs(lat)>72)ctx.fillStyle="#DCE9EC";
+  ctx.fillRect(x*s,y*s,s-.4,s-.4)}
  claims.forEach((c,i)=>{const dx=((c.x-shiftCells)%N+N)%N,pulse=1+.35*Math.sin(t/350+i);
   ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=12*pulse;
   ctx.fillRect(dx*s-1,c.y*s-1,c.size*s+2,c.size*s+2);ctx.shadowBlur=0;
