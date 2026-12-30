@@ -1,5 +1,6 @@
 const N=120, CFG=window.WISHING_CONFIG||{}, LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
-const COLORS=["#E4572E","#F2B705","#2E933C","#1B7F9E","#F4EDE3","#E86AA8","#7BC950","#FFD166"];
+const COLORS=["#E4572E","#F2B705","#2E933C","#1B7F9E","#E86AA8","#7C4DFF","#00B8A9","#FFD166","#FF3D68","#4CC9F0"];
+const COLOR_NAMES={"#E4572E":"Wish Orange","#F2B705":"New Year Gold","#2E933C":"Hope Green","#1B7F9E":"Ocean Blue","#E86AA8":"Blossom Pink","#7C4DFF":"Midnight Violet","#00B8A9":"Aurora Teal","#FFD166":"Starlight Yellow","#FF3D68":"Celebration Red","#4CC9F0":"Sky Cyan"};
 let claims=JSON.parse(localStorage.getItem("twiw_claims")||"[]"), myId=localStorage.getItem("twiw_my")||null;
 let size=1,color=COLORS[0],spot=null,rot=0;
 // Rough continent polygons [lon,lat]
@@ -11,7 +12,19 @@ const LAND=[
 [[113,-22],[114,-28],[115,-34],[118,-35],[124,-33],[130,-32],[136,-35],[140,-38],[145,-38],[150,-37],[153,-30],[153,-25],[150,-22],[146,-19],[142,-11],[142,-14],[136,-15],[136,-12],[132,-11],[126,-14],[122,-17],[118,-20],[113,-22]],
 [[-45,60],[-30,68],[-22,70],[-20,76],[-30,82],[-50,80],[-58,76],[-55,70],[-52,64]],
 [[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,45],[138,40],[135,34],[131,32]],
-[[167,-45],[172,-41],[174,-37],[176,-38],[174,-41],[169,-46]]];
+[[167,-45],[172,-41],[174,-37],[176,-38],[174,-41],[169,-46]],
+[[-5,50],[-3,53],[-5,55],[-3,58],[-1,57],[1,52],[0,51]],           // Britain
+[[-10,52],[-6,52],[-6,55],[-8,55],[-10,54]],                        // Ireland
+[[43,-12],[49,-14],[50,-18],[47,-24],[45,-25],[44,-20],[43,-16]], // Madagascar
+[[95,5],[100,0],[104,-3],[106,-6],[102,-4],[97,2]],                // Sumatra
+[[109,1],[113,4],[117,6],[119,2],[117,-2],[112,-3],[109,-1]],     // Borneo
+[[105,-6],[110,-7],[114,-8],[114,-9],[108,-8],[105,-7]],           // Java
+[[131,-1],[136,-2],[141,-3],[146,-6],[150,-9],[147,-9],[142,-8],[136,-7],[132,-4]], // New Guinea
+[[120,18],[122,16],[122,13],[121,10],[120,13],[119,16]],           // Philippines
+[[80,10],[82,8],[80,6],[79,8]],                                     // Sri Lanka
+[[-22,64],[-15,64],[-14,66],[-20,66],[-23,65]],                     // Iceland
+[[126,34],[129,35],[130,38],[128,40],[126,38]],                     // Korea
+[[-85,23],[-80,23],[-75,20],[-74,20],[-78,21],[-84,22]]];           // Cuba
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const xi=p[i][0],yi=p[i][1],xj=p[j][0],yj=p[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
 function isLand(lon,lat){return LAND.some(p=>inPoly(lon,lat,p))}
 const cellLon=x=>x/N*360-180, cellLat=y=>90-y/N*180;
@@ -23,21 +36,45 @@ function save(){localStorage.setItem("twiw_claims",JSON.stringify(claims))}
 async function loadRemote(){if(!LIVE)return;try{const r=await fetch(CFG.supabaseUrl+"/rest/v1/claims?select=*&order=created_at.asc",{headers:{apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey}});if(r.ok){const rows=await r.json();claims=rows.map(r=>({id:r.id,name:r.name,country:r.country,city:r.city,wish:r.wish,x:r.x,y:r.y,size:r.size,color:r.color,at:+new Date(r.created_at)}));rebuild();renderAll()}}catch(e){}}
 const BASE=[];for(let y=0;y<N;y++){BASE[y]=[];for(let x=0;x<N;x++)BASE[y][x]=isLand(cellLon(x),cellLat(y))}
 let shiftCells=0;
+function landColor(lon,lat,x,y){const a=Math.abs(lat);
+ if(a>68)return"#EAF2F8"; if(a>58)return"#9DB98A";
+ const desert=(lat>14&&lat<34&&lon>-18&&lon<62)||(lat<-16&&lat>-30&&lon>112&&lon<142)||(lat>16&&lat<32&&lon>-118&&lon<-100);
+ if(desert)return (x+y)%3?"#D9B36C":"#CFA75E";
+ if(a<14)return (x+y)%3?"#2E8B57":"#35985F";
+ if(a<38)return (x+y)%3?"#5FA860":"#6DB06A";
+ return (x+y)%3?"#7FA86B":"#8AB277"}
 function draw(cv,t){if(!cv)return;const ctx=cv.getContext("2d"),W=cv.width,s=W/N;
- shiftCells=Math.floor(((t/1400)%360)/3)%N;
- ctx.fillStyle="#FFFCF4";ctx.fillRect(0,0,W,W);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const land=BASE[y][(x+shiftCells)%N],lat=cellLat(y);
-  const cx=x*s+s/2,cy=y*s+s/2;
-  if(land){const sh=.82+.18*Math.sin(t/1100+x*.3+y*.18);
-   ctx.fillStyle=Math.abs(lat)>72?"#9DB9E8":`rgba(36,86,200,${sh})`;
-   ctx.beginPath();ctx.arc(cx,cy,s*.42,0,7);ctx.fill()}
-  else if((x+y)%2===0){ctx.fillStyle="rgba(36,86,200,.13)";
-   ctx.beginPath();ctx.arc(cx,cy,s*.16,0,7);ctx.fill()}}
- claims.forEach((c,i)=>{const dx=((c.x-shiftCells)%N+N)%N,pulse=1+.35*Math.sin(t/350+i);
-  ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=10*pulse;
-  ctx.beginPath();ctx.arc(dx*s+c.size*s/2,c.y*s+c.size*s/2,Math.max(3.2,c.size*s*.62*pulse),0,7);ctx.fill();ctx.shadowBlur=0;
-  ctx.strokeStyle="#FFFCF4";ctx.lineWidth=1.6;ctx.stroke()});
- if(spot){const dx=((spot.x-shiftCells)%N+N)%N;ctx.strokeStyle="#E4572E";ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.strokeRect(dx*s-4,spot.y*s-4,size*s+8,size*s+8);ctx.setLineDash([])}}
+ shiftCells=Math.floor(((t/1600)%360)/3)%N;
+ const og=ctx.createRadialGradient(W*.5,W*.4,W*.08,W*.5,W*.55,W*.78);
+ og.addColorStop(0,"#2A6FA8");og.addColorStop(.55,"#17507F");og.addColorStop(1,"#0A2A4A");
+ ctx.fillStyle=og;ctx.fillRect(0,0,W,W);
+ // graticule
+ ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=1;
+ for(let i=1;i<12;i++){ctx.beginPath();ctx.moveTo(W*i/12,0);ctx.lineTo(W*i/12,W);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,W*i/12);ctx.lineTo(W,W*i/12);ctx.stroke()}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const gx=(x+shiftCells)%N;if(!BASE[y][gx])continue;
+  const lon=cellLon(gx),lat=cellLat(y);
+  ctx.fillStyle=landColor(lon,lat,gx,y);
+  ctx.fillRect(x*s-.4,y*s-.4,s+.8,s+.8);
+  // coastline: darker edge where neighbour is ocean
+  const edge=!BASE[y][(gx+1)%N]||!BASE[y][(gx+N-1)%N]||y===0||y===N-1||!BASE[y-1]?.[gx]||!BASE[y+1]?.[gx];
+  if(edge){ctx.strokeStyle="rgba(8,45,38,.55)";ctx.lineWidth=1.1;ctx.strokeRect(x*s+.5,y*s+.5,s-1,s-1)}}
+ // ice caps + atmosphere vignette
+ const ig=ctx.createLinearGradient(0,0,0,W);
+ ig.addColorStop(0,"rgba(240,248,255,.9)");ig.addColorStop(.07,"rgba(240,248,255,0)");
+ ig.addColorStop(.93,"rgba(240,248,255,0)");ig.addColorStop(1,"rgba(240,248,255,.95)");
+ ctx.fillStyle=ig;ctx.fillRect(0,0,W,W);
+ const vg=ctx.createRadialGradient(W*.5,W*.45,W*.35,W*.5,W*.5,W*.75);
+ vg.addColorStop(0,"rgba(255,255,255,.10)");vg.addColorStop(.7,"rgba(255,255,255,0)");vg.addColorStop(1,"rgba(3,18,36,.38)");
+ ctx.fillStyle=vg;ctx.fillRect(0,0,W,W);
+ claims.forEach((c,i)=>{const dx=((c.x-shiftCells)%N+N)%N,pulse=1+.3*Math.sin(t/350+i);
+  const px=dx*s,py=c.y*s,ps=c.size*s;
+  ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=14*pulse;
+  ctx.fillRect(px-1,py-1,ps+2,ps+2);ctx.shadowBlur=0;
+  ctx.strokeStyle="#FFFCF4";ctx.lineWidth=1.8;ctx.strokeRect(px-1,py-1,ps+2,ps+2)});
+ if(spot){const dx=((spot.x-shiftCells)%N+N)%N;ctx.fillStyle=color;ctx.globalAlpha=.85;
+  ctx.fillRect(dx*s,spot.y*s,size*s,size*s);ctx.globalAlpha=1;
+  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.strokeRect(dx*s-4,spot.y*s-4,size*s+8,size*s+8);ctx.setLineDash([])}}
 let lastDraw=0;function loop(t){if(t-lastDraw<50){requestAnimationFrame(loop);return}lastDraw=t;rot=(t/1400)%360;draw(document.getElementById("earth"),t);const e2=document.getElementById("earth2");if(document.getElementById("v-explore").classList.contains("on"))draw(e2,t);requestAnimationFrame(loop)}
 function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),3400)}
 const views=[["home","Home"],["explore","Explore"],["wishes","Wishes"],["my","My Pixel"],["about","About"]];
@@ -73,8 +110,16 @@ function downloadCard(){const a=document.createElement("a");a.download="the-worl
 function copyPost(){const c=claims.find(x=>x.id===myId);navigator.clipboard.writeText(`I left my pixel on Earth. 🌍\n\n${c.name} · ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}\nMy wish for 2027: “${c.wish}”\n\nTHE WORLD IS WISHING — people from different countries are pinning their New Year wishes onto one Earth, one pixel at a time.\n\nYou may be just one pixel in this world, but this world wouldn't be the same without you.\n\nClaim yours: ${location.href}\n\n#TheWorldIsWishing #NewYear2027`);toast("LinkedIn post copied. Go blow it up.")}
 function openClaim(){sheet.classList.add("on")}function closeClaim(){sheet.classList.remove("on")}
 document.querySelectorAll("#sizes button").forEach(b=>b.onclick=()=>{size=+b.dataset.s;document.querySelectorAll("#sizes button").forEach(x=>x.classList.toggle("on",x===b))});
-swatches.innerHTML=COLORS.map(c=>`<div class="sw ${c===color?'on':''}" style="background:${c}" onclick="color='${c}';document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.style.background))"></div>`).join("");
-document.querySelectorAll(".sw").forEach((el,i)=>el.onclick=()=>{color=COLORS[i];document.querySelectorAll(".sw").forEach(s=>s.classList.remove("on"));el.classList.add("on")});
+function setColor(c,name){color=c;
+ document.querySelectorAll(".sw").forEach(s=>s.classList.toggle("on",s.dataset.c===c));
+ const pv=document.getElementById("pixPreview");if(pv)pv.style.background=c;
+ const cn=document.getElementById("colorName");if(cn)cn.textContent=name||COLOR_NAMES[c]||"Your own colour";
+ const ch=document.getElementById("colorHex");if(ch)ch.textContent=c;
+ const cc=document.getElementById("customColor");if(cc&&cc.value.toLowerCase()!==c.toLowerCase())cc.value=c}
+swatches.innerHTML=COLORS.map(c=>`<button type="button" class="sw" data-c="${c}" title="${COLOR_NAMES[c]}" aria-label="${COLOR_NAMES[c]}" style="background:${c}"></button>`).join("");
+document.querySelectorAll(".sw").forEach(el=>el.onclick=()=>setColor(el.dataset.c));
+document.getElementById("customColor").addEventListener("input",e=>setColor(e.target.value.toUpperCase(),"Your own colour"));
+setColor(color);
 function free(x,y,s){if(x<0||y<0||x+s>N||y+s>N)return false;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++)if(occupied.has((x+dx)+","+(y+dy)))return false;return true}
 const CENTERS={pakistan:[86,36],india:[88,40],uae:[78,38],japan:[104,33],spain:[57,30],nigeria:[60,52],brazil:[44,72],ireland:[55,24],usa:[28,34],"united states":[28,34],uk:[57,23],"united kingdom":[57,23],canada:[26,22],australia:[102,78],china:[96,36],turkey:[72,32],egypt:[69,38],indonesia:[96,62],germany:[63,24],france:[59,26]};
 function pickSpot(country){const c=CENTERS[(country||"").trim().toLowerCase()]||[60,45];

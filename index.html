@@ -50,7 +50,13 @@ input,select,textarea{width:100%;padding:14px;border:2px solid var(--blue);backg
 input:focus,textarea:focus{outline:3px solid rgba(228,87,46,.5);outline-offset:1px}
 label{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase;color:var(--blue)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.swatches{display:flex;gap:10px;flex-wrap:wrap}.sw{width:46px;height:46px;border:2.5px solid var(--ink);cursor:pointer}.sw.on{outline:4px solid var(--orange);outline-offset:2px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sw{width:48px;height:48px;border:2.5px solid var(--ink);cursor:pointer;border-radius:50%;transition:transform .15s}.sw:hover{transform:scale(1.12)}.sw.on{outline:4px solid var(--orange);outline-offset:2px;transform:scale(1.1)}
+.colorrow{display:flex;gap:16px;align-items:center;background:#fff;border:2.5px solid var(--blue);padding:14px;margin:6px 0 14px;box-shadow:5px 5px 0 rgba(36,86,200,.2)}
+.pixpreview{width:64px;height:64px;flex:none;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--blue);display:grid;place-items:center;color:#fff;font-family:Anton;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.5);transition:background .2s}
+.colorrow .grow{flex:1;min-width:0}.colorrow input[type=color]{width:64px;height:48px;padding:2px;margin:0;cursor:pointer;background:#fff}
+#colorName{font-weight:700;font-size:14px}#colorHex{text-transform:uppercase;color:var(--orange);font-weight:700}
+.earthbox{background:radial-gradient(circle at 50% 42%,#1D4E89,#0B2748 78%)}
+.maphint{position:absolute;left:5%;bottom:5%;z-index:3;background:rgba(255,252,244,.94);border:2px solid var(--blue);padding:6px 10px;font-size:10px;font-weight:700;letter-spacing:2px}
 .sizes{display:flex;gap:10px}.sizes button{flex:1;padding:14px;border:2.5px solid var(--blue);background:#fff;font-family:Anton;font-size:20px;cursor:pointer;color:var(--ink)}.sizes button.on{background:var(--blue);color:#fff}
 .sheet{position:fixed;inset:auto 0 0 0;z-index:80;background:var(--paper);border-top:4px solid var(--blue);max-height:92dvh;overflow:auto;padding:24px 22px;transform:translateY(105%);transition:.35s}
 .sheet.on{transform:none}.sheet .inner{max-width:680px;margin:auto;position:relative}
@@ -72,6 +78,7 @@ label{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase
  .stickycta .cta{padding:15px;font-size:23px}
  .toast{bottom:150px}.hero{padding-top:24px}
 }
+@media(max-width:560px){.sheet .stamp{display:none}}
 @media(max-width:380px){.logo{font-size:15px}.count .nums{font-size:38px}.stat b{font-size:27px}.stat span{letter-spacing:1px;font-size:9px}h1{font-size:60px}}
 </style></head><body>
 <header class="top"><div class="logo">THE WORLD <b>IS WISHING</b> <span>· 2027</span></div>
@@ -83,7 +90,7 @@ label{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase
  <p class="sub">People from different countries are pinning their New Year wishes onto one Earth. Write yours. Claim your pixel. Send it to the year ahead.</p>
  <div class="counterline" id="counterline">— wishes · — countries · one Earth</div></div>
  <div class="grid">
-  <div class="earthbox"><canvas id="earth" width="720" height="720" aria-label="Pixel Earth canvas"></canvas><div class="stamp">2027<small>14,400 PIXELS</small></div></div>
+  <div class="earthbox"><canvas id="earth" width="720" height="720" aria-label="Pixel Earth canvas"></canvas><div class="stamp">2027<small>14,400 PIXELS</small></div><div class="maphint">● LIVE EARTH — TAP A PIN</div></div>
   <div>
    <div class="count"><div class="lab">UNTIL 1 JANUARY 2027</div><div class="nums" id="count">--:--:--</div><div class="small">One world. One moment. At midnight, the Earth celebrates.</div></div>
    <div class="stats"><div class="stat"><b id="sWish">0</b><span>WISHES</span></div><div class="stat"><b id="sCountry">0</b><span>COUNTRIES</span></div><div class="stat"><b id="sLeft">14,400</b><span>PIXELS LEFT</span></div></div>
@@ -127,7 +134,11 @@ label{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase
 <div><label>City</label><input id="fCity" maxlength="40" placeholder="Your city"></div></div>
 <label>Your wish for 2027</label><textarea id="fWish" maxlength="180" rows="3" placeholder="Dear 2027, may everyone find a reason to smile this year."></textarea>
 <label>Pixel size</label><div class="sizes" id="sizes"><button data-s="1" class="on">1 × 1</button><button data-s="2">2 × 2</button><button data-s="3">3 × 3</button></div>
-<label style="display:block;margin-top:16px">Your colour</label><div class="swatches" id="swatches"></div>
+<label style="display:block;margin-top:16px">Choose your pixel colour</label>
+<div class="colorrow"><div class="pixpreview" id="pixPreview">YOU</div>
+<div class="grow"><div id="colorName">Wish Orange</div><div class="small">Your pixel on Earth will glow <span id="colorHex">#E4572E</span></div></div>
+<div><label for="customColor" style="display:block;text-align:center">Custom</label><input type="color" id="customColor" value="#E4572E" aria-label="Custom pixel colour"></div></div>
+<div class="swatches" id="swatches"></div>
 <p class="small" id="spotText">Spot: fate will choose near your country — or tap the Earth first.</p>
 <button class="cta" id="claimBtn" onclick="claim()">Post my wish ↗</button>
 </div></div>
