@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE WORLD IS WISHING — One World. One Canvas. 2027</title>
+<meta name="description" content="People from different countries pin their New Year wishes onto one Earth. Claim your pixel. Leave a wish.">
+<meta property="og:title" content="THE WORLD IS WISHING"><meta property="og:description" content="14,400 pixels. Thousands of stories. One planet. Claim yours before 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F4EDE3;--ink:#141210;--orange:#E4572E;--paper:#FBF7EF}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit}button,input,select,textarea{font:inherit}
+.top{position:sticky;top:0;z-index:50;background:var(--cream);border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:center;padding:10px 18px}
+.logo{font-family:Anton;font-size:20px;letter-spacing:.5px}.logo b{color:var(--orange)}
+nav{display:flex;gap:18px;font-weight:700;font-size:14px}nav button{background:none;border:0;cursor:pointer;padding:8px 2px}nav button.on{color:var(--orange);box-shadow:inset 0 -3px var(--orange)}
+.wrap{max-width:1180px;margin:auto;padding:0 18px 110px}
+.hero{padding:34px 0 10px;text-align:left}
+.kicker{font-weight:700;letter-spacing:3px;font-size:12px}.kicker i{color:var(--orange);font-style:normal}
+h1{font-family:Anton;font-weight:400;font-size:clamp(58px,13vw,150px);line-height:.88;margin:10px 0;text-transform:uppercase}
+h1 .out{color:transparent;-webkit-text-stroke:3px var(--ink)}h1 .org{color:var(--orange)}
+.sub{font-family:Newsreader;font-size:clamp(20px,3.4vw,30px);max-width:720px;line-height:1.25}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;margin-top:18px}
+.earthbox{position:relative;aspect-ratio:1;border:4px solid var(--ink);border-radius:50%;background:#101820;box-shadow:14px 14px 0 var(--orange);overflow:hidden}
+canvas#earth{width:100%;height:100%;display:block;cursor:crosshair}
+.stamp{position:absolute;right:6%;top:7%;transform:rotate(10deg);border:3px solid var(--orange);color:var(--orange);font-family:Anton;padding:6px 10px;background:rgba(244,237,227,.9)}
+.count{background:var(--ink);color:var(--cream);padding:22px;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--orange)}
+.count .lab{letter-spacing:3px;font-size:12px;font-weight:700;color:#ffb59d}
+.count .nums{font-family:Anton;font-size:clamp(42px,7vw,76px);line-height:1;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat{border:3px solid var(--ink);padding:14px;background:var(--paper)}.stat b{font-family:Anton;font-size:34px;display:block}.stat span{font-size:12px;letter-spacing:2px;font-weight:700}
+.cta{display:block;width:100%;background:var(--orange);color:#fff;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);font-family:Anton;font-size:28px;padding:18px;cursor:pointer}
+.cta:active{transform:translate(4px,4px);box-shadow:4px 4px 0 var(--ink)}
+.mode{font-size:13px;margin-top:12px;font-weight:700}.mode b{color:var(--orange)}
+.ticker{margin:36px -18px 0;background:var(--orange);color:#fff;border-block:3px solid var(--ink);overflow:hidden;white-space:nowrap;font-family:Anton;font-size:22px;padding:10px 0}
+.ticker div{display:inline-block;animation:tick 28s linear infinite}@keyframes tick{to{transform:translateX(-50%)}}
+.view{display:none}.view.on{display:block}
+h2{font-family:Anton;font-weight:400;font-size:clamp(42px,8vw,84px);line-height:.95;margin:34px 0 14px;text-transform:uppercase}
+.card{border:3px solid var(--ink);background:var(--paper);padding:20px;box-shadow:8px 8px 0 var(--ink);margin:16px 0}
+.wish{font-family:Newsreader;font-size:24px;line-height:1.3}.meta{font-weight:700;margin-top:10px}.meta span{color:var(--orange)}
+input,select,textarea{width:100%;padding:14px;border:3px solid var(--ink);background:#fff;margin:6px 0 14px;font-size:16px}
+label{font-weight:700;letter-spacing:1px;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}.sw{width:46px;height:46px;border:3px solid var(--ink);cursor:pointer}.sw.on{outline:4px solid var(--orange);outline-offset:2px}
+.sizes{display:flex;gap:10px}.sizes button{flex:1;padding:14px;border:3px solid var(--ink);background:#fff;font-family:Anton;font-size:20px;cursor:pointer}.sizes button.on{background:var(--ink);color:var(--cream)}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:80;background:var(--paper);border-top:5px solid var(--ink);max-height:92vh;overflow:auto;padding:22px;transform:translateY(105%);transition:.35s}
+.sheet.on{transform:none}.sheet .inner{max-width:680px;margin:auto}
+.close{float:right;background:var(--ink);color:#fff;border:0;width:44px;height:44px;font-size:22px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--cream);padding:14px 20px;font-weight:700;opacity:0;z-index:99;transition:.3s;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.bottomnav{display:none}
+.shareimg{width:100%;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--orange)}
+.small{font-size:14px;line-height:1.55}.heart{font-family:Newsreader;font-style:italic;font-size:clamp(24px,4vw,38px);line-height:1.25;border-left:8px solid var(--orange);padding-left:18px;margin:30px 0}
+@media(max-width:760px){nav{display:none}.grid{grid-template-columns:1fr}.wrap{padding-bottom:150px}
+.bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--cream);border-top:3px solid var(--ink)}
+.bottomnav button{flex:1;background:none;border:0;padding:13px 2px 16px;font-weight:700;font-size:12px;cursor:pointer}.bottomnav button.on{color:var(--orange)}
+.stickycta{position:fixed;bottom:58px;left:14px;right:14px;z-index:59}.row{grid-template-columns:1fr}}
+@media(min-width:761px){.stickycta{display:none}}
+</style></head><body>
+<header class="top"><div class="logo">THE WORLD <b>IS WISHING</b> · 2027</div>
+<nav id="topnav"></nav></header>
+<main class="wrap">
+<section class="view on" id="v-home">
+ <div class="hero"><div class="kicker">A GLOBAL COMMUNITY PROJECT <i>●</i> NEW YEAR 2027</div>
+ <h1>The World<br><span class="out">Is</span> <span class="org">Wishing.</span></h1>
+ <p class="sub">People from different countries pin their New Year wishes onto one Earth. Claim a pixel. Leave a wish. Become part of something bigger.</p></div>
+ <div class="grid">
+  <div class="earthbox"><canvas id="earth" width="720" height="720" aria-label="Pixel Earth canvas"></canvas><div class="stamp">14,400 PIXELS</div></div>
+  <div>
+   <div class="count"><div class="lab">UNTIL 1 JANUARY 2027</div><div class="nums" id="count">--:--:--</div><div>One world. One moment. At midnight, the Earth celebrates.</div></div>
+   <div class="stats"><div class="stat"><b id="sWish">0</b><span>WISHES</span></div><div class="stat"><b id="sCountry">0</b><span>COUNTRIES</span></div><div class="stat"><b id="sLeft">14,400</b><span>PIXELS LEFT</span></div></div>
+   <button class="cta" onclick="openClaim()">CLAIM YOUR PIXEL ↗</button>
+   <p class="mode" id="mode"></p>
+   <p class="small">Tap any glowing pin on Earth to read a stranger's wish. Your name lives on your pixel — forever part of the 2027 artwork.</p>
+  </div>
+ </div>
+ <div class="ticker"><div id="ticker"></div></div>
+ <p class="heart">“You may be just one pixel in this world, but this world wouldn't be the same without you.”</p>
+</section>
+
+<section class="view" id="v-explore"><h2>Explore<br>the Earth.</h2>
+ <label>SEARCH NAME, CITY OR COUNTRY</label><input id="search" placeholder="Try: Cipher, Daska, Pakistan…" oninput="renderFeed()">
+ <div class="earthbox" style="max-width:720px;margin:auto"><canvas id="earth2" width="720" height="720"></canvas></div>
+ <p class="small" style="text-align:center;margin-top:14px">The Earth slowly turns. Glowing pins are wishes. Tap one.</p>
+ <div id="pinCard"></div></section>
+
+<section class="view" id="v-wishes"><h2>Wishes<br>from Earth.</h2><div id="feed"></div></section>
+
+<section class="view" id="v-my"><h2>My Pixel.</h2><div id="myBox"><div class="card"><p class="wish">You have not claimed your pixel yet.</p><button class="cta" onclick="openClaim()">CLAIM YOUR PIXEL ↗</button></div></div></section>
+
+<section class="view" id="v-about"><h2>One World.<br>One Canvas.</h2>
+ <div class="card"><p class="wish">Thousands of strangers. Different countries. Different stories. One planet. One canvas.</p>
+ <p class="small"><b>How it works.</b> 1) Choose your ground on Earth. 2) Leave your name, country, city and a wish for 2027. 3) Your pixel joins the artwork and your name lives on it. 4) Share your card — invite the next person.</p>
+ <p class="small">The Earth is 120 × 120 = 14,400 pixels. Colours follow the land and ocean so the planet stays recognisable. Before midnight we build the Earth together; at midnight it celebrates; after, it remains as the permanent 2027 artwork.</p>
+ <p class="heart">You may be just one pixel in this world, but this world wouldn't be the same without you.</p>
+ <p class="small">Built by Cipher · R&amp;R Labs. A project made by people, for people.</p></div></section>
+</main>
+
+<div class="stickycta"><button class="cta" onclick="openClaim()">CLAIM YOUR PIXEL ↗</button></div>
+<nav class="bottomnav" id="botnav"></nav>
+
+<div class="sheet" id="sheet"><div class="inner"><button class="close" onclick="closeClaim()">×</button>
+<h2 style="margin-top:0">Your little<br>piece of Earth.</h2>
+<label>YOUR NAME</label><input id="fName" maxlength="40" placeholder="Aleeza">
+<div class="row"><div><label>COUNTRY</label><input id="fCountry" maxlength="40" placeholder="Pakistan"></div>
+<div><label>CITY</label><input id="fCity" maxlength="40" placeholder="Daska"></div></div>
+<label>YOUR WISH FOR 2027</label><textarea id="fWish" maxlength="180" rows="3" placeholder="May everyone find a reason to smile this year."></textarea>
+<label>PIXEL SIZE</label><div class="sizes" id="sizes"><button data-s="1" class="on">1 × 1</button><button data-s="2">2 × 2</button><button data-s="3">3 × 3</button></div>
+<label style="display:block;margin-top:16px">YOUR COLOUR</label><div class="swatches" id="swatches"></div>
+<p class="small" id="spotText">Spot: fate will choose near your country — or tap the Earth first.</p>
+<button class="cta" id="claimBtn" onclick="claim()">ADD MY PIXEL TO EARTH ↗</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
