@@ -25,17 +25,19 @@ const BASE=[];for(let y=0;y<N;y++){BASE[y]=[];for(let x=0;x<N;x++)BASE[y][x]=isL
 let shiftCells=0;
 function draw(cv,t){if(!cv)return;const ctx=cv.getContext("2d"),W=cv.width,s=W/N;
  shiftCells=Math.floor(((t/1400)%360)/3)%N;
- ctx.fillStyle="#101820";ctx.fillRect(0,0,W,W);
+ ctx.fillStyle="#FFFCF4";ctx.fillRect(0,0,W,W);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const land=BASE[y][(x+shiftCells)%N],lat=cellLat(y);
-  const shimmer=.85+.15*Math.sin(t/900+x*.35+y*.2);
-  ctx.fillStyle=land?`rgb(${58*shimmer|0},${140*shimmer|0},${74*shimmer|0})`:`rgb(${18*shimmer|0},${58*shimmer|0},${92*shimmer|0})`;
-  if(Math.abs(lat)>72)ctx.fillStyle="#DCE9EC";
-  ctx.fillRect(x*s,y*s,s-.4,s-.4)}
+  const cx=x*s+s/2,cy=y*s+s/2;
+  if(land){const sh=.82+.18*Math.sin(t/1100+x*.3+y*.18);
+   ctx.fillStyle=Math.abs(lat)>72?"#9DB9E8":`rgba(36,86,200,${sh})`;
+   ctx.beginPath();ctx.arc(cx,cy,s*.42,0,7);ctx.fill()}
+  else if((x+y)%2===0){ctx.fillStyle="rgba(36,86,200,.13)";
+   ctx.beginPath();ctx.arc(cx,cy,s*.16,0,7);ctx.fill()}}
  claims.forEach((c,i)=>{const dx=((c.x-shiftCells)%N+N)%N,pulse=1+.35*Math.sin(t/350+i);
-  ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=12*pulse;
-  ctx.fillRect(dx*s-1,c.y*s-1,c.size*s+2,c.size*s+2);ctx.shadowBlur=0;
-  ctx.strokeStyle="#F4EDE3";ctx.lineWidth=1.4;ctx.strokeRect(dx*s-2.5,c.y*s-2.5,c.size*s+5,c.size*s+5)});
- if(spot){const dx=((spot.x-shiftCells)%N+N)%N;ctx.strokeStyle="#E4572E";ctx.lineWidth=3;ctx.strokeRect(dx*s-4,spot.y*s-4,size*s+8,size*s+8)}}
+  ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=10*pulse;
+  ctx.beginPath();ctx.arc(dx*s+c.size*s/2,c.y*s+c.size*s/2,Math.max(3.2,c.size*s*.62*pulse),0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle="#FFFCF4";ctx.lineWidth=1.6;ctx.stroke()});
+ if(spot){const dx=((spot.x-shiftCells)%N+N)%N;ctx.strokeStyle="#E4572E";ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.strokeRect(dx*s-4,spot.y*s-4,size*s+8,size*s+8);ctx.setLineDash([])}}
 let lastDraw=0;function loop(t){if(t-lastDraw<50){requestAnimationFrame(loop);return}lastDraw=t;rot=(t/1400)%360;draw(document.getElementById("earth"),t);const e2=document.getElementById("earth2");if(document.getElementById("v-explore").classList.contains("on"))draw(e2,t);requestAnimationFrame(loop)}
 function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),3400)}
 const views=[["home","Home"],["explore","Explore"],["wishes","Wishes"],["my","My Pixel"],["about","About"]];
@@ -47,25 +49,26 @@ function stats(){const used=claims.reduce((a,c)=>a+c.size*c.size,0);
  sWish.textContent=claims.length;sCountry.textContent=new Set(claims.map(c=>c.country.toLowerCase())).size;
  sLeft.textContent=(14400-used).toLocaleString();
  ticker.innerHTML=(claims.slice(-14).map(c=>` ✦ ${c.name.toUpperCase()} · ${c.country.toUpperCase()} — “${c.wish}”`).join("")||" ✦ THE WORLD IS WISHING").repeat(2);
+ counterline.innerHTML=`<b>${claims.length}</b> wish${claims.length===1?"":"es"} \u00b7 <b>${new Set(claims.map(c=>c.country.toLowerCase())).size}</b> countries \u00b7 one Earth \u00b7 Dear 2027`;
  mode.innerHTML=LIVE?"● <b>LIVE</b> — one shared Earth for everyone.":"● <b>LOCAL DEMO</b> — connect Supabase (README, 5 minutes) to make one shared Earth for the world."}
 const place=c=>esc(c.city&&c.city.toLowerCase()!==c.country.toLowerCase()?c.city+', '+c.country:c.country);
 function renderFeed(){const q=(document.getElementById("search")?.value||"").toLowerCase();
  const list=[...claims].reverse().filter(c=>!q||(c.name+" "+c.city+" "+c.country+" "+c.wish).toLowerCase().includes(q));
- feed.innerHTML=list.map(c=>`<div class="card"><div class="wish">“${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${place(c)}</span> · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</div></div>`).join("")||'<div class="card">No wishes found yet. Be the first.</div>'}
+ feed.innerHTML=list.map(c=>`<div class="card"><div class="poststamp">2027</div><div class="wish">Dear 2027, “${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${place(c)}</span> · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</div></div>`).join("")||'<div class="card">No wishes found yet. Be the first.</div>'}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function renderMy(){const c=claims.find(x=>x.id===myId);if(!c)return;
- myBox.innerHTML=`<div class="card"><p class="wish">You are on Earth, ${esc(c.name)}.</p><p class="meta">${place(c)} <span>· Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</span></p>
+ myBox.innerHTML=`<div class="card"><div class="poststamp">2027</div><p class="wish">Dear 2027, you are on Earth, ${esc(c.name)}.</p><p class="meta">${place(c)} <span>· Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}</span></p>
  <canvas id="shareCv" class="shareimg" width="1080" height="1350"></canvas>
  <button class="cta" style="margin-top:16px" onclick="downloadCard()">DOWNLOAD SHARE CARD ↓</button>
  <button class="cta" style="margin-top:12px;background:var(--ink)" onclick="copyPost()">COPY LINKEDIN POST</button></div>`;
  const cv=document.getElementById("shareCv"),x=cv.getContext("2d");
- x.fillStyle="#F4EDE3";x.fillRect(0,0,1080,1350);x.fillStyle="#141210";x.font="120px Anton, sans-serif";
- x.fillText("THE WORLD",60,170);x.fillStyle="#E4572E";x.fillText("IS WISHING.",60,300);
- x.save();x.beginPath();x.arc(540,700,300,0,7);x.clip();const tmp=document.createElement("canvas");tmp.width=tmp.height=720;draw(tmp,performance.now());x.drawImage(tmp,240,400,600,600);x.restore();
- x.lineWidth=8;x.strokeStyle="#141210";x.beginPath();x.arc(540,700,300,0,7);x.stroke();
- x.fillStyle="#141210";x.font="64px Anton, sans-serif";x.fillText("I LEFT MY PIXEL ON EARTH.",60,1120);
- x.font="42px 'Space Grotesk', sans-serif";x.fillText(`${c.name} · ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}`,60,1200);
- x.font="italic 36px Newsreader, serif";x.fillText("One world. One canvas. One beautiful beginning.",60,1270)}
+ x.fillStyle="#F6F1E7";x.fillRect(0,0,1080,1350);x.strokeStyle="#2456C8";x.lineWidth=6;x.strokeRect(36,36,1008,1278);x.setLineDash([10,8]);x.lineWidth=2;x.strokeRect(60,60,960,1230);x.setLineDash([]);x.fillStyle="#2456C8";x.font="150px Anton, sans-serif";
+ x.fillText("DEAR",70,220);x.fillStyle="#E4572E";x.fillText("2027,",70,370);
+ x.save();x.beginPath();x.rect(240,420,600,520);x.clip();const tmp=document.createElement("canvas");tmp.width=tmp.height=720;draw(tmp,performance.now());x.drawImage(tmp,240,360,600,600);x.restore();
+ x.lineWidth=5;x.strokeStyle="#2456C8";x.strokeRect(240,420,600,520);
+ x.fillStyle="#16233F";x.font="60px Anton, sans-serif";x.fillText("I LEFT MY PIXEL ON EARTH.",70,1040);
+ x.font="700 38px 'Space Mono', sans-serif";x.fillText(`${c.name} · ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}`,60,1200);
+ x.font="italic 38px Newsreader, serif";x.fillText("THE WORLD IS WISHING \u2014 one world, one canvas.",70,1210)}
 function downloadCard(){const a=document.createElement("a");a.download="the-world-is-wishing.png";a.href=document.getElementById("shareCv").toDataURL("image/png");a.click()}
 function copyPost(){const c=claims.find(x=>x.id===myId);navigator.clipboard.writeText(`I left my pixel on Earth. 🌍\n\n${c.name} · ${c.country} · Pixel #${String(c.y*N+c.x+1).padStart(5,"0")}\nMy wish for 2027: “${c.wish}”\n\nTHE WORLD IS WISHING — people from different countries are pinning their New Year wishes onto one Earth, one pixel at a time.\n\nYou may be just one pixel in this world, but this world wouldn't be the same without you.\n\nClaim yours: ${location.href}\n\n#TheWorldIsWishing #NewYear2027`);toast("LinkedIn post copied. Go blow it up.")}
 function openClaim(){sheet.classList.add("on")}function closeClaim(){sheet.classList.remove("on")}
@@ -83,12 +86,12 @@ async function claim(){const name=fName.value.trim(),country=fCountry.value.trim
  const p=(spot&&free(spot.x,spot.y,size))?spot:pickSpot(country);if(!p)return toast("Earth is full here — try another spot.");
  const c={id:Date.now()+"",name,country,city:city||country,wish,x:p.x,y:p.y,size,color,at:Date.now()};
  if(LIVE){claimBtn.textContent="PINNING…";try{const r=await fetch(CFG.supabaseUrl+"/rest/v1/claims",{method:"POST",headers:{apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({name,country,city:c.city,wish,x:p.x,y:p.y,size,color})});
-  if(!r.ok)throw new Error(r.status);const rows=await r.json();c.id=rows[0].id}catch(e){claimBtn.textContent="ADD MY PIXEL TO EARTH ↗";return toast("That pixel was just taken — try again.")}}
+  if(!r.ok)throw new Error(r.status);const rows=await r.json();c.id=rows[0].id}catch(e){claimBtn.textContent="POST MY WISH ↗";return toast("That pixel was just taken — try again.")}}
  claims.push(c);myId=c.id;localStorage.setItem("twiw_my",myId);save();rebuild();closeClaim();renderAll();go("my");
  toast(`${name}, your wish is pinned on Earth.`);fireworks()}
 function pinTap(e,cv){const r=cv.getBoundingClientRect(),x=(Math.floor((e.clientX-r.left)/r.width*N)+shiftCells)%N,y=Math.floor((e.clientY-r.top)/r.height*N);
  const c=occupied.get(x+","+y);
- if(c){pinCard.innerHTML=`<div class="card"><div class="wish">“${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${place(c)}</span></div></div>`;go("explore");toast(`${c.name} · ${c.country}`)}
+ if(c){pinCard.innerHTML=`<div class="card" style="transform:rotate(-.8deg)"><div class="poststamp">2027</div><div class="wish">Dear 2027, “${esc(c.wish)}”</div><div class="meta">${esc(c.name)} <span>· ${place(c)}</span></div></div>`;go("explore");toast(`${c.name} · ${c.country}`)}
  else{spot={x:Math.min(x,N-size),y:Math.min(y,N-size)};spotText.textContent=`Spot chosen: pixel #${String(y*N+x+1).padStart(5,"0")} — now leave your wish.`;openClaim()}}
 ["earth","earth2"].forEach(id=>document.getElementById(id).addEventListener("click",e=>pinTap(e,e.target)));
 function fireworks(){const cv=document.createElement("canvas");cv.style.cssText="position:fixed;inset:0;z-index:90;pointer-events:none";cv.width=innerWidth;cv.height=innerHeight;document.body.append(cv);
