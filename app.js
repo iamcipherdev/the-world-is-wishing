@@ -151,3 +151,17 @@ function tick(){const target=new Date("2027-01-01T00:00:00+05:00"),d=target-Date
 setInterval(tick,1000);tick();
 function renderAll(){stats();renderFeed();renderMy()}
 rebuild();renderAll();go("home");draw(document.getElementById("earth"),1200);requestAnimationFrame(loop);setInterval(()=>draw(document.getElementById("earth"),performance.now()),120);loadRemote();
+/* 2021 = 2027 calendar */
+(function(){const inp=document.getElementById("calDate");if(!inp)return;
+const fmt=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
+const wfmt=new Intl.DateTimeFormat("en-GB",{weekday:"long",timeZone:"UTC"});
+function show(v){const p=(v||"2027-01-01").split("-").map(Number);if(p.length!==3)return;
+ const d27=new Date(Date.UTC(2027,p[1]-1,p[2])),d21=new Date(Date.UTC(2021,p[1]-1,p[2]));
+ document.getElementById("calD21").textContent=fmt.format(d21);
+ document.getElementById("calW21").textContent=wfmt.format(d21);
+ document.getElementById("calD27").textContent=fmt.format(d27);
+ document.getElementById("calW27").textContent=wfmt.format(d27);
+ document.querySelectorAll("#calChips button").forEach(b=>b.classList.toggle("on",b.dataset.d===v))}
+inp.addEventListener("change",()=>show(inp.value));
+document.querySelectorAll("#calChips button").forEach(b=>b.addEventListener("click",()=>{inp.value=b.dataset.d;show(b.dataset.d)}));
+show(inp.value)})();
